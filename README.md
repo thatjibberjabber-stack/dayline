@@ -10,7 +10,7 @@ Dayline isn't another app. It's an open building block: a map view and engine th
 
 ## The experience
 
-This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet, the MCP server, the booking server and open listings for businesses without a building are on the [roadmap](#roadmap).
+This is where Dayline is heading. The engine behind steps 3–5 works today, and the [map demo](#map-demo) shows it on an open map. The open map view, prep briefs, messages to the people you meet, the MCP server, the booking server and open listings for businesses without a building are on the [roadmap](#roadmap).
 
 1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
 2. **Get ready for what's next.** Before each plan, your agent gives you a short brief: who you're meeting, what it's about, notes from last time, what to bring and where to park. For a presentation or an exam it can block prep time earlier in the day and bring up the slides or documents you need. Briefs are built from your own calendar, notes and files, on your side.
@@ -45,6 +45,16 @@ Personal AI agents are about to plan our days and book things for us. Today the 
 2. **An open protocol** ([`spec/booking-protocol.md`](spec/booking-protocol.md)). It lets a café, studio, barber or small organiser publish availability and take bookings from any agent, through plain HTTPS endpoints they control. It also covers how agents tell the other people in a plan about a change and agree on a new time, building on the open iCalendar scheduling standard.
 
 **How they connect:** when a fix moves a plan, the engine lists it under `changes`, and plans with bookings also under `rebook`. The agent asks the people in the plan, and once everyone agrees it moves the booking with the venue directly.
+
+## Map demo
+
+A one-day demo on an open map (Dubai, Thursday 4 March): your plans as numbered pins joined by real road routes, a leave-by time, a clash shown in red, fixes you preview on the map before accepting, what your agent would send to Sara and the café, and a food truck with no building that fits into a gap in your day.
+
+```sh
+node demo/serve.js   # then open http://localhost:8080/demo/
+```
+
+Built only from open pieces: the Dayline engine, [MapLibre GL JS](https://maplibre.org/), [OpenFreeMap](https://openfreemap.org/) tiles (© OpenStreetMap contributors) and [OSRM](https://project-osrm.org/) routing. No API keys. Messages and rebooking are simulated in the demo.
 
 ## Try it
 
@@ -101,7 +111,7 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 - [ ] Self-hostable venue widget (availability + bookings from a simple sheet)
 - [ ] Valhalla adapter; walking, cycling and transit
 - [ ] Move plans earlier as well as later; multi-person days (find a time that works for everyone, including travel)
-- [ ] **Open map view** as an embeddable UI component any calendar or to-do app can drop in (MapLibre + OpenStreetMap, web first): your day as numbered pins joined by the route, clashes in red, fixes previewed on the map before you accept
+- [ ] **Open map view** as an embeddable UI component (first version: [`demo/`](demo/)) any calendar or to-do app can drop in (MapLibre + OpenStreetMap, web first): your day as numbered pins joined by the route, clashes in red, fixes previewed on the map before you accept
 
 ## Licence
 

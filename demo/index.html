@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dayline demo: your day, on a map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    :root {
+      --ink: #1A0440; --muted: #6B6385; --line: #E9E6F0; --bg: #FFFFFF;
+      --route: #13C4D0; --clash: #E5484D; --changed: #F01875; --ok: #12A150; --soft: #F6F4FA;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+    #map { position: fixed; inset: 0; }
+    #panel {
+      position: fixed; top: 16px; left: 16px; bottom: 16px; width: 380px; overflow: auto;
+      background: var(--bg); border-radius: 20px; box-shadow: 0 8px 32px rgba(26, 4, 64, .18); padding: 20px;
+    }
+    h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+    .sub { color: var(--muted); font-size: 13px; margin: 4px 0 16px; }
+    .leave { background: var(--soft); border-radius: 14px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+    .leave b { font-variant-numeric: tabular-nums; }
+    ol.day { list-style: none; padding: 0; margin: 0; }
+    .plan { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 0; }
+    .num { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+    .plan.changed .num { background: var(--changed); }
+    .plan.truck .num { background: var(--ok); }
+    .time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .plan.changed .time { color: var(--changed); font-weight: 600; }
+    .title { font-weight: 600; font-size: 15px; }
+    .place { font-size: 13px; color: var(--muted); }
+    .tag { display: inline-block; font-size: 11px; border-radius: 999px; padding: 2px 8px; margin-left: 6px; background: var(--soft); color: var(--muted); font-weight: 500; vertical-align: 1px; }
+    .leg { font-size: 12px; color: var(--muted); padding: 2px 0 2px 38px; font-variant-numeric: tabular-nums; }
+    .leg.clash { color: var(--clash); font-weight: 600; }
+    button { font: inherit; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 600; cursor: pointer; }
+    .primary { background: var(--ink); color: #fff; width: 100%; margin-top: 14px; }
+    .ghost { background: var(--soft); color: var(--ink); }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    .row button { flex: 1; }
+    .card { border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 10px; cursor: pointer; background: #fff; text-align: left; width: 100%; color: var(--ink); font-weight: 400; }
+    .card:hover, .card.on { border-color: var(--ink); }
+    .card h3 { margin: 0 0 4px; font-size: 14px; }
+    .card p { margin: 2px 0; font-size: 13px; color: var(--muted); }
+    .note { background: var(--soft); border-radius: 16px; padding: 12px 14px; margin-top: 14px; font-size: 13px; }
+    .note h3 { margin: 0 0 6px; font-size: 14px; }
+    .note ol { margin: 0; padding-left: 18px; }
+    .note li { margin: 4px 0; }
+    .truck-card { border: 1.5px solid var(--ok); border-radius: 16px; padding: 12px 14px; margin-top: 14px; font-size: 13px; }
+    .truck-card h3 { margin: 0 0 4px; font-size: 14px; }
+    .demo-label { font-size: 11px; color: var(--muted); }
+    .foot { margin-top: 18px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .foot a { color: var(--muted); }
+    .reset { background: none; color: var(--muted); padding: 0; font-weight: 500; font-size: 12px; text-decoration: underline; }
+    .pin { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font: 700 15px system-ui, sans-serif; display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(26, 4, 64, .35); }
+    .pin.changed { background: var(--changed); }
+    .pin.home { background: #fff; border-color: var(--ink); }
+    .pin.truck { background: var(--ok); }
+    .pin.truck.suggested { opacity: .85; outline: 3px dashed var(--ok); outline-offset: 2px; }
+    .pin svg { width: 16px; height: 16px; }
+    @media (max-width: 720px) {
+      #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 52vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <aside id="panel"><p class="sub">Loading your day…</p></aside>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
