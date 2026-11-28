@@ -10,7 +10,7 @@ Dayline isn't another app. It's an open building block: a map view and engine th
 
 ## The experience
 
-This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet, the MCP server and the booking server are on the [roadmap](#roadmap).
+This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet, the MCP server, the booking server and open listings for businesses without a building are on the [roadmap](#roadmap).
 
 1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
 2. **Get ready for what's next.** Before each plan, your agent gives you a short brief: who you're meeting, what it's about, notes from last time, what to bring and where to park. For a presentation or an exam it can block prep time earlier in the day and bring up the slides or documents you need. Briefs are built from your own calendar, notes and files, on your side.
@@ -28,6 +28,14 @@ This is where Dayline is heading. The engine behind steps 3–5 works today (see
 - **For developers.** The engine is a small JavaScript library with no dependencies, and the protocol is plain HTTPS that any server can implement in any language.
 
 The app, the assistant and the venue can each come from a different maker and still work together. No one company has to own your day.
+
+## For businesses without a building
+
+Food trucks, pop-ups, market stalls, mobile barbers, dog groomers, home bakers and moving companies are often badly served by today's maps, which are built around fixed addresses. With Dayline, a business can say where it is in three ways (a fixed place, an area it travels to, or a schedule of places) and still be found, put on someone's day and booked.
+
+- **On your map at the right place and time.** "The taco truck is at the park until 3pm, 6 min from your next plan." Your agent can fit it into a gap in your day.
+- **Services that come to you.** A mobile barber or a moving company is booked for your address, and the same engine plans their day between customers: travel times, leave-by, and "running 10 min late" messages to the customer.
+- **Registering is just publishing.** A business publishes one small file, hosted on its own site or by anyone it trusts. Anyone can run an open index of these files, and listings are labelled as claimed by the owner or suggested by customers. See [spec §2.1 and §7](spec/booking-protocol.md#21-where-a-business-is-presence).
 
 ## Why
 
@@ -85,6 +93,8 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 
 - [ ] MCP server for the engine and the protocol, usable from any AI assistant that supports MCP
 - [ ] To-dos with a place fitted into gaps along the day's route
+- [ ] Presence for businesses without a building in the engine: schedule stops (with recurrence) and service areas on the map
+- [ ] Reference open index: register by publishing a manifest, claimed vs suggested labels, public ranking rules
 - [ ] In-car reference screens (CarPlay, Android Auto): next stop, leave-by, "you'll be late for your 3pm" and one-tap running-late messages
 - [ ] Messages to the people in a plan: "running late" notices and new-time proposals they, or their agents, accept or decline (iCalendar scheduling, iTIP)
 - [ ] Prep briefs before each plan (who, what, notes, what to bring, documents), plus prep time for presentations, built on the person's own device and data

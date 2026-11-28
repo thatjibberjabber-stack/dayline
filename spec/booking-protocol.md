@@ -6,7 +6,7 @@
 
 AI agents are starting to plan and book things for people. Today an agent that wants to book a table, a class or a ticket usually has to go through a large platform that sits in the middle, takes a fee, and keeps the customer relationship.
 
-This protocol lets **any venue** (a café, a studio, a barber, a small event organiser) publish its availability and take bookings **directly from any agent**, with a few plain HTTPS endpoints it can host itself or through any provider it chooses.
+This protocol lets **any business, with or without a building** (a café, a studio, a barber, a food truck, a weekend pop-up, a market stall, a mobile car wash, a moving company, a small event organiser) say where it is, publish its availability and take bookings **directly from any agent**, with a few plain HTTPS endpoints it can host itself or through any provider it chooses.
 
 Design goals:
 
@@ -16,7 +16,7 @@ Design goals:
 4. **Works with what exists.** Times are ISO 8601 with UTC offsets, bookings come back as iCalendar (RFC 5545), and the vocabulary follows schema.org's `Reservation` and `ReserveAction` where it can.
 5. **Rescheduling is a first-class action**, because plans move. An agent that replans someone's day (see the Dayline scheduling engine) must be able to move a booking, not only cancel it and book again.
 
-Out of scope for 0.1: payments beyond a deposit link, ratings and reviews, search and discovery across venues, loyalty programmes.
+Out of scope for 0.1: payments beyond a deposit link, ratings and reviews, loyalty programmes.
 
 ## 2. Discovery: the manifest
 
@@ -33,7 +33,7 @@ A venue without its own domain can host the manifest anywhere and link it from i
   "dayline": "0.1",
   "name": "Small Café",
   "timeZone": "Asia/Dubai",
-  "location": { "lat": 25.1124, "lng": 55.1390, "address": "Al Sufouh, Dubai" },
+  "presence": [{ "kind": "fixed", "place": { "lat": 25.1124, "lng": 55.1390, "address": "Al Sufouh, Dubai" } }],
   "api": "https://cafe.example/dayline/v0",
   "services": [
     { "id": "table-2", "name": "Table for up to 2", "durationMin": 60, "partySize": { "min": 1, "max": 2 } },
@@ -52,13 +52,41 @@ A venue without its own domain can host the manifest anywhere and link it from i
 
 `terms` is how a venue sets its own rules for agents. An agent MUST show the terms to the person before booking.
 
+### 2.1 Where a business is: presence
+
+Big map platforms are built around fixed addresses. A food truck, a weekend pop-up or a mobile mechanic often ends up with no listing, a wrong pin, or a listing that says "closed" when it's open around the corner. In this protocol, where a business is can be any of three kinds, and a business can combine them (a café that also caters at your home):
+
+**`fixed`**: a place with an address, as above.
+
+**`area`**: the business comes to you (moving company, mobile barber, dog groomer, home cleaning). It says where it travels to, and availability is checked for the customer's own location.
+
+```json
+{ "kind": "area", "base": { "lat": 25.20, "lng": 55.27 }, "radiusKm": 25, "travelsToCustomer": true }
+```
+
+**`schedule`**: the business moves around (food truck, pop-up, market stall, touring class). Its location is a calendar of places: regular spots use an iCalendar recurrence rule (RFC 5545 `RRULE`), one-off pop-ups use dates.
+
+```json
+{
+  "kind": "schedule",
+  "stops": [
+    { "place": { "lat": 25.18, "lng": 55.25, "name": "Safa Park, gate 2" }, "start": "2027-03-02T11:00:00+04:00", "end": "2027-03-02T15:00:00+04:00", "rrule": "FREQ=WEEKLY;BYDAY=TU,TH" },
+    { "place": { "lat": 25.08, "lng": 55.14, "name": "Marina weekend market" }, "start": "2027-03-06T16:00:00+04:00", "end": "2027-03-06T22:00:00+04:00" }
+  ],
+  "live": true
+}
+```
+
+With `"live": true` the business also answers `GET /presence?from=…&to=…` with where it actually is, so plans can change on the day ("moved to gate 3", "sold out, closing at 1pm"). Presence is what the business chooses to publish during its own hours. It is not tracking: a business never has to share where its people are outside those hours.
+
 ## 3. Endpoints
 
 All endpoints are under `api`. Requests and responses are JSON. All times MUST carry a UTC offset (for example `2027-03-04T11:10:00+04:00`); times without one are rejected.
 
 | Action | Method and path |
 |---|---|
-| Check availability | `GET /availability?service=table-2&from=…&to=…&party=2` |
+| Where we are | `GET /presence?from=…&to=…` (only for `schedule` with `live`) |
+| Check availability | `GET /availability?service=table-2&from=…&to=…&party=2` (add `&at=lat,lng` for businesses that come to you) |
 | Hold a slot | `POST /holds` |
 | Book (from a hold) | `POST /bookings` |
 | Move a booking | `PATCH /bookings/{id}` |
@@ -128,7 +156,7 @@ This is what lets an agent that replans a day (for example after traffic makes s
 ## 4. Consent and trust
 
 - **Confirmation travels with every write.** Holds can be automatic; bookings, moves and cancellations carry a `confirmation` object saying the person approved it, when, and how.
-- **Agents identify themselves.** `agent.name` lets a venue see which assistants send bookings and refuse ones that misbehave. (Signed agent identity is an open question, see §8.)
+- **Agents identify themselves.** `agent.name` lets a venue see which assistants send bookings and refuse ones that misbehave. (Signed agent identity is an open question, see §9.)
 - **Venues set the rules.** Terms in the manifest are the contract; agents must show them and follow them.
 - **Data minimisation.** No tracking identifiers, no profiling data; only what is needed for the booking.
 
@@ -151,20 +179,28 @@ Draft approach:
 - **Least sharing.** Agents exchange the proposed time and place, never anyone's wider calendar.
 - **The person stays in charge.** Nothing is sent without the sender's confirmation or a rule they set up beforehand, such as "tell people automatically when I'm running more than 10 minutes late".
 
-## 7. Relation to existing work
+## 7. Being found: open listings
+
+- **Registering is publishing.** A business registers by publishing its manifest. There's no sign-up, approval or fee in the protocol itself. A business without a website can have its manifest hosted by anyone it trusts (a calendar app, a co-op, a market organiser, a city) and move it at any time, because the manifest URL can redirect.
+- **Open indexes, not one directory.** Anyone can run an index that collects manifest URLs and makes them searchable on a map. Indexes publish their lists as a plain open feed, so others can mirror them and no index owns the businesses in it. Agents can ask several.
+- **Claimed or suggested, clearly labelled.** A listing is `claimed` when the business has shown it controls it (manifest on its own domain, or a confirmed phone number or social profile). A customer or neighbour can add a `suggested` listing for a business they love, and it's never shown as claimed. Owners can claim, correct or remove suggested listings, and disputes have a public process.
+- **Fair ranking.** Indexes publish how they rank results. Paid placement, if any, is always labelled.
+
+## 8. Relation to existing work
 
 - **schema.org** `Reservation`, `FoodEstablishmentReservation`, `ReserveAction`: shared vocabulary; this protocol adds live availability, holds and moves.
 - **iCalendar / iTIP** (RFC 5545 / RFC 5546): used for the calendar side of a booking.
 - **Platform booking programs** (search-engine and marketplace booking integrations): work well, but route bookings through one company. This protocol aims to give the same experience with no required intermediary.
 
-## 8. Open questions
+## 9. Open questions
 
 1. Signed agent identity: how does a venue know which agent sent a request, without a central registry?
 2. Proof of confirmation: is a statement enough, or should the person's device sign it?
 3. Deposits and no-show fees without a payment platform in the middle.
 4. Recurring bookings (weekly classes) and group bookings across several people's calendars.
-5. Discovery: how agents find manifests (map listings, links, a shared open index?) without recreating a platform.
+5. Open indexes (§7): how they share lists, fight spam and fake listings, and stay fair without recreating a platform.
 6. Abuse: rate limits and hold-spamming by bad agents.
 7. How one person's agent finds another person's agent without a central directory.
+8. Trust for businesses that move: how a customer knows a food truck is really where it says, without tracking anyone.
 
 Feedback is welcome as issues on this repository.
