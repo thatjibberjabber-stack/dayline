@@ -1,0 +1,156 @@
+# Dayline Booking Protocol — Draft 0.1
+
+**Status:** early draft for discussion. Everything here can change. Licensed CC BY 4.0.
+
+## 1. What this is for
+
+AI agents are starting to plan and book things for people. Today an agent that wants to book a table, a class or a ticket usually has to go through a large platform that sits in the middle, takes a fee, and keeps the customer relationship.
+
+This protocol lets **any venue** (a café, a studio, a barber, a small event organiser) publish its availability and take bookings **directly from any agent**, with a few plain HTTPS endpoints it can host itself or through any provider it chooses.
+
+Design goals:
+
+1. **No platform in the middle.** A venue is found and booked through its own URL.
+2. **The person stays in charge.** An agent never books, changes or pays without the person's confirmation, and the venue can see that the person confirmed.
+3. **Small enough for a two-person business.** A static manifest plus five endpoints. A hosted widget or a spreadsheet-backed server should be enough.
+4. **Works with what exists.** Times are ISO 8601 with UTC offsets, bookings come back as iCalendar (RFC 5545), and the vocabulary follows schema.org's `Reservation` and `ReserveAction` where it can.
+5. **Rescheduling is a first-class action**, because plans move. An agent that replans someone's day (see the Dayline scheduling engine) must be able to move a booking, not only cancel it and book again.
+
+Out of scope for 0.1: payments beyond a deposit link, ratings and reviews, search and discovery across venues, loyalty programmes.
+
+## 2. Discovery: the manifest
+
+A venue publishes a JSON manifest at:
+
+```
+https://<venue-domain>/.well-known/dayline.json
+```
+
+A venue without its own domain can host the manifest anywhere and link it from its website, map listing or social profile. The manifest URL is the venue's identity in this protocol.
+
+```json
+{
+  "dayline": "0.1",
+  "name": "Small Café",
+  "timeZone": "Asia/Dubai",
+  "location": { "lat": 25.1124, "lng": 55.1390, "address": "Al Sufouh, Dubai" },
+  "api": "https://cafe.example/dayline/v0",
+  "services": [
+    { "id": "table-2", "name": "Table for up to 2", "durationMin": 60, "partySize": { "min": 1, "max": 2 } },
+    { "id": "table-6", "name": "Table for up to 6", "durationMin": 90, "partySize": { "min": 3, "max": 6 } }
+  ],
+  "terms": {
+    "cancellation": "Free until 2 hours before",
+    "deposit": null,
+    "agentsWelcome": true,
+    "humanConfirmationRequired": true,
+    "noResale": true
+  },
+  "contact": { "email": "hello@cafe.example" }
+}
+```
+
+`terms` is how a venue sets its own rules for agents. An agent MUST show the terms to the person before booking.
+
+## 3. Endpoints
+
+All endpoints are under `api`. Requests and responses are JSON. All times MUST carry a UTC offset (for example `2027-03-04T11:10:00+04:00`); times without one are rejected.
+
+| Action | Method and path |
+|---|---|
+| Check availability | `GET /availability?service=table-2&from=…&to=…&party=2` |
+| Hold a slot | `POST /holds` |
+| Book (from a hold) | `POST /bookings` |
+| Move a booking | `PATCH /bookings/{id}` |
+| Cancel | `DELETE /bookings/{id}` |
+
+### 3.1 Availability
+
+```json
+{
+  "service": "table-2",
+  "slots": [
+    { "start": "2027-03-04T11:30:00+04:00", "end": "2027-03-04T12:30:00+04:00" },
+    { "start": "2027-03-04T12:00:00+04:00", "end": "2027-03-04T13:00:00+04:00" }
+  ]
+}
+```
+
+### 3.2 Holds
+
+A hold reserves a slot for a short time (suggested: 5 minutes) while the agent asks the person to confirm. This stops two agents booking the same table at once.
+
+Request: `{ "service": "table-2", "start": "…", "party": 2 }`
+Response: `{ "hold": "h_8f2", "expires": "2027-03-04T09:05:00+04:00" }`
+
+### 3.3 Booking
+
+Request:
+
+```json
+{
+  "hold": "h_8f2",
+  "guest": { "name": "Sara", "contact": "+971…" },
+  "confirmation": { "by": "person", "at": "2027-03-04T09:02:11+04:00", "method": "in-app tap" },
+  "agent": { "name": "Example Assistant", "actingFor": "Sara" }
+}
+```
+
+Response: the booking, with an iCalendar event so any calendar can add it.
+
+```json
+{
+  "id": "bk_123",
+  "status": "confirmed",
+  "start": "2027-03-04T11:30:00+04:00",
+  "end": "2027-03-04T12:30:00+04:00",
+  "manage": "https://cafe.example/dayline/v0/bookings/bk_123",
+  "ical": "BEGIN:VCALENDAR…END:VCALENDAR"
+}
+```
+
+Guest details are the minimum the venue needs to honour the booking. Venues MUST NOT require more than their `terms` state.
+
+### 3.4 Moving a booking
+
+`PATCH /bookings/{id}` with `{ "start": "…", "confirmation": { … } }`. The venue answers with the updated booking, or `409` plus nearby free slots:
+
+```json
+{ "error": "slot_taken", "alternatives": [ { "start": "…", "end": "…" } ] }
+```
+
+This is what lets an agent that replans a day (for example after traffic makes someone late) move the café booking 40 minutes later in one step, with the venue's own rules applied.
+
+### 3.5 Cancelling
+
+`DELETE /bookings/{id}` with a confirmation object. The venue's cancellation terms apply.
+
+## 4. Consent and trust
+
+- **Confirmation travels with every write.** Holds can be automatic; bookings, moves and cancellations carry a `confirmation` object saying the person approved it, when, and how.
+- **Agents identify themselves.** `agent.name` lets a venue see which assistants send bookings and refuse ones that misbehave. (Signed agent identity is an open question, see §7.)
+- **Venues set the rules.** Terms in the manifest are the contract; agents must show them and follow them.
+- **Data minimisation.** No tracking identifiers, no profiling data; only what is needed for the booking.
+
+## 5. Mapping to agent tools (MCP)
+
+A reference MCP server (planned) exposes the protocol as tools any MCP-capable assistant can use:
+
+`dayline_find_venue(manifestUrl)` · `dayline_availability(…)` · `dayline_hold(…)` · `dayline_book(…)` · `dayline_move(…)` · `dayline_cancel(…)`
+
+## 6. Relation to existing work
+
+- **schema.org** `Reservation`, `FoodEstablishmentReservation`, `ReserveAction`: shared vocabulary; this protocol adds live availability, holds and moves.
+- **iCalendar / iTIP** (RFC 5545 / RFC 5546): used for the calendar side of a booking.
+- **Platform booking programs** (search-engine and marketplace booking integrations): work well, but route bookings through one company. This protocol aims to give the same experience with no required intermediary.
+
+## 7. Open questions
+
+1. Signed agent identity: how does a venue know which agent sent a request, without a central registry?
+2. Proof of confirmation: is a statement enough, or should the person's device sign it?
+3. Deposits and no-show fees without a payment platform in the middle.
+4. Recurring bookings (weekly classes) and group bookings across several people's calendars.
+5. Discovery: how agents find manifests (map listings, links, a shared open index?) without recreating a platform.
+6. Abuse: rate limits and hold-spamming by bad agents.
+
+Feedback is welcome as issues on this repository.

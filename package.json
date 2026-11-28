@@ -1,0 +1,15 @@
+{
+  "name": "dayline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open tools for AI agents that plan a day across real places and book small venues directly, with no platform in the middle.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/day.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "Apache-2.0"
+}
