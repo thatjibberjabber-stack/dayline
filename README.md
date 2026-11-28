@@ -6,6 +6,8 @@
 
 ## The experience
 
+This is where Dayline is heading. The engine behind steps 2–4 works today (see [Try it](#try-it)); the open map view and the booking server are next on the [roadmap](#roadmap).
+
 1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
 2. **Know when to leave.** "Leave by 9:20, 25 min to Downtown." The time follows the traffic.
 3. **See trouble before it happens.** When two plans are too far apart for the gap between them, the route between them turns red: "short by 18 min".
