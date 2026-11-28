@@ -1,14 +1,22 @@
 # Dayline
 
-Open tools for AI agents that plan a day across real places and book small venues directly, with no platform in the middle.
+**Your day, on a map.** Dayline shows your plans as places on a map, joined by the routes between them. It tells you when to leave, spots the plans you can't reach in time, and fixes the day right there on the map, moving a café booking directly with the café, with no platform in the middle.
 
 > **Status: early draft (0.1).** APIs and the protocol will change. Feedback and issues are welcome.
 
+## The experience
+
+1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
+2. **Know when to leave.** "Leave by 9:20, 25 min to Downtown." The time follows the traffic.
+3. **See trouble before it happens.** When two plans are too far apart for the gap between them, the route between them turns red: "short by 18 min".
+4. **Fix it on the map.** Your agent proposes a fix, such as having coffee 40 minutes later, or doing the café before the gym because they're next door. You see the new route before you accept.
+5. **The booking moves with it.** One tap and the agent moves your table with the café itself, under the café's own rules. No booking platform takes a cut or keeps your details.
+
 ## Why
 
-Personal AI agents are about to plan our days and book things for us. If that only works through a few large platforms, those platforms decide who gets found, who gets booked and who pays a cut. Dayline is an open alternative with two parts:
+Personal AI agents are about to plan our days and book things for us. Today the map, the route, the calendar and the booking each live with a different large platform, and they decide who gets found, who gets booked and who pays a cut. Dayline is an open alternative with two parts:
 
-1. **A route-aware scheduling engine** ([`src/`](src/)). It works out when you need to leave, which plans you can't reach in time, and how to fix the day by moving or reordering the plans that can move. It works with any travel-time source: an offline estimate, or real road routing on OpenStreetMap through [OSRM](https://project-osrm.org/). No API keys, no dependencies, no vendor lock-in.
+1. **A map-first, route-aware scheduling engine** ([`src/`](src/)). It sees a day as places and the routes between them. It works out when you need to leave, which plans you can't reach in time, and how to fix the day by moving or reordering the plans that can move. It works with any travel-time source: an offline estimate, or real road routing on OpenStreetMap through [OSRM](https://project-osrm.org/). No API keys, no dependencies, no vendor lock-in.
 2. **An open booking protocol** ([`spec/booking-protocol.md`](spec/booking-protocol.md)). It lets a café, studio, barber or small organiser publish availability and take bookings from any agent, through plain HTTPS endpoints they control.
 
 **How they connect:** when a fix moves a plan that has a booking, the engine lists it under `rebook`. An agent then uses the protocol to move that booking with the venue directly, after the person confirms.
@@ -62,7 +70,7 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 - [ ] Self-hostable venue widget (availability + bookings from a simple sheet)
 - [ ] Valhalla adapter; walking, cycling and transit
 - [ ] Move plans earlier as well as later; multi-person days (find a time that works for everyone, including travel)
-- [ ] MapLibre + OpenStreetMap demo map
+- [ ] **Open map view** (MapLibre + OpenStreetMap): your day as numbered pins joined by the route, clashes in red, fixes previewed on the map before you accept
 
 ## Licence
 
