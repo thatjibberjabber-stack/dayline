@@ -128,7 +128,7 @@ This is what lets an agent that replans a day (for example after traffic makes s
 ## 4. Consent and trust
 
 - **Confirmation travels with every write.** Holds can be automatic; bookings, moves and cancellations carry a `confirmation` object saying the person approved it, when, and how.
-- **Agents identify themselves.** `agent.name` lets a venue see which assistants send bookings and refuse ones that misbehave. (Signed agent identity is an open question, see §7.)
+- **Agents identify themselves.** `agent.name` lets a venue see which assistants send bookings and refuse ones that misbehave. (Signed agent identity is an open question, see §8.)
 - **Venues set the rules.** Terms in the manifest are the contract; agents must show them and follow them.
 - **Data minimisation.** No tracking identifiers, no profiling data; only what is needed for the booking.
 
@@ -138,13 +138,26 @@ A reference MCP server (planned) exposes the protocol as tools any MCP-capable a
 
 `dayline_find_venue(manifestUrl)` · `dayline_availability(…)` · `dayline_hold(…)` · `dayline_book(…)` · `dayline_move(…)` · `dayline_cancel(…)`
 
-## 6. Relation to existing work
+## 6. Plans with other people (planned for 0.2)
+
+A plan often includes other people: the friend you're having coffee with, or the client you're presenting to. When a plan moves, the people in it should hear about it from your agent, and a shared plan should only move when everyone agrees.
+
+Draft approach:
+
+- **Build on iCalendar scheduling (iTIP, RFC 5546).** It already defines `REQUEST` (invite or update), `REPLY` (accept or decline), `COUNTER` (propose another time) and `CANCEL`. Dayline agents use these messages and don't invent new ones where an existing one fits.
+- **Any transport.** The same messages can go by email (iMIP, RFC 6047), to an HTTPS endpoint run by the other person's agent, or inside a messaging app. A person without an agent still gets a normal calendar update.
+- **Running late.** A short notice ("about 15 minutes late, new arrival 11:25") that changes nothing in anyone's calendar. iTIP has no message for this, so it's the one new message type the draft proposes.
+- **Everyone agrees first.** A `COUNTER` can include a proposed time that already accounts for each person's travel. The plan, and any venue booking in it, only moves after the people in it accept.
+- **Least sharing.** Agents exchange the proposed time and place, never anyone's wider calendar.
+- **The person stays in charge.** Nothing is sent without the sender's confirmation or a rule they set up beforehand, such as "tell people automatically when I'm running more than 10 minutes late".
+
+## 7. Relation to existing work
 
 - **schema.org** `Reservation`, `FoodEstablishmentReservation`, `ReserveAction`: shared vocabulary; this protocol adds live availability, holds and moves.
 - **iCalendar / iTIP** (RFC 5545 / RFC 5546): used for the calendar side of a booking.
 - **Platform booking programs** (search-engine and marketplace booking integrations): work well, but route bookings through one company. This protocol aims to give the same experience with no required intermediary.
 
-## 7. Open questions
+## 8. Open questions
 
 1. Signed agent identity: how does a venue know which agent sent a request, without a central registry?
 2. Proof of confirmation: is a statement enough, or should the person's device sign it?
@@ -152,5 +165,6 @@ A reference MCP server (planned) exposes the protocol as tools any MCP-capable a
 4. Recurring bookings (weekly classes) and group bookings across several people's calendars.
 5. Discovery: how agents find manifests (map listings, links, a shared open index?) without recreating a platform.
 6. Abuse: rate limits and hold-spamming by bad agents.
+7. How one person's agent finds another person's agent without a central directory.
 
 Feedback is welcome as issues on this repository.

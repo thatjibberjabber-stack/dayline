@@ -1,27 +1,29 @@
 # Dayline
 
-**Your day, on a map.** Dayline shows your plans as places on a map, joined by the routes between them. It tells you when to leave, spots the plans you can't reach in time, and fixes the day right there on the map, moving a café booking directly with the café, with no platform in the middle.
+**Your day, on a map.** Dayline shows your plans as places on a map, joined by the routes between them. Your agent gets you ready for each plan, tells you when to leave, spots the plans you can't reach in time, and fixes the day right there on the map. It keeps the people you're meeting in the loop and moves a café booking directly with the café, with no platform in the middle.
 
 > **Status: early draft (0.1).** APIs and the protocol will change. Feedback and issues are welcome.
 
 ## The experience
 
-This is where Dayline is heading. The engine behind steps 2–4 works today (see [Try it](#try-it)); the open map view and the booking server are next on the [roadmap](#roadmap).
+This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet and the booking server are on the [roadmap](#roadmap).
 
 1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
-2. **Know when to leave.** "Leave by 9:20, 25 min to Downtown." The time follows the traffic.
-3. **See trouble before it happens.** When two plans are too far apart for the gap between them, the route between them turns red: "short by 18 min".
-4. **Fix it on the map.** Your agent proposes a fix, such as having coffee 40 minutes later, or doing the café before the gym because they're next door. You see the new route before you accept.
-5. **The booking moves with it.** One tap and the agent moves your table with the café itself, under the café's own rules. No booking platform takes a cut or keeps your details.
+2. **Get ready for what's next.** Before each plan, your agent gives you a short brief: who you're meeting, what it's about, notes from last time, what to bring and where to park. For a presentation or an exam it can block prep time earlier in the day and bring up the slides or documents you need. Briefs are built from your own calendar, notes and files, on your side.
+3. **Know when to leave.** "Leave by 9:20, 25 min to Downtown." The time follows the traffic.
+4. **See trouble before it happens.** When two plans are too far apart for the gap between them, the route between them turns red: "short by 18 min".
+5. **Fix it on the map.** Your agent proposes a fix, such as having coffee 40 minutes later, or doing the café before the gym because they're next door. You see the new route before you accept.
+6. **Keep the people you're meeting in the loop.** Your agent tells them, or their agents: "Running 15 min late", or "Can we make it 11:30?" with a time that works for everyone, travel included. A shared plan only moves when everyone agrees. It shares only what's needed, such as a new time, never your calendar, and sends nothing without your OK or rules you've set.
+7. **The booking moves with it.** Once everyone agrees, the agent moves your table with the café itself, under the café's own rules. No booking platform takes a cut or keeps your details.
 
 ## Why
 
-Personal AI agents are about to plan our days and book things for us. Today the map, the route, the calendar and the booking each live with a different large platform, and they decide who gets found, who gets booked and who pays a cut. Dayline is an open alternative with two parts:
+Personal AI agents are about to plan our days and book things for us. Today the map, the route, the calendar, the messages and the booking each live with a different large platform, and they decide who gets found, who gets booked and who pays a cut. Dayline is an open alternative with two parts:
 
 1. **A map-first, route-aware scheduling engine** ([`src/`](src/)). It sees a day as places and the routes between them. It works out when you need to leave, which plans you can't reach in time, and how to fix the day by moving or reordering the plans that can move. It works with any travel-time source: an offline estimate, or real road routing on OpenStreetMap through [OSRM](https://project-osrm.org/). No API keys, no dependencies, no vendor lock-in.
-2. **An open booking protocol** ([`spec/booking-protocol.md`](spec/booking-protocol.md)). It lets a café, studio, barber or small organiser publish availability and take bookings from any agent, through plain HTTPS endpoints they control.
+2. **An open protocol** ([`spec/booking-protocol.md`](spec/booking-protocol.md)). It lets a café, studio, barber or small organiser publish availability and take bookings from any agent, through plain HTTPS endpoints they control. It also covers how agents tell the other people in a plan about a change and agree on a new time, building on the open iCalendar scheduling standard.
 
-**How they connect:** when a fix moves a plan that has a booking, the engine lists it under `rebook`. An agent then uses the protocol to move that booking with the venue directly, after the person confirms.
+**How they connect:** when a fix moves a plan, the engine lists it under `changes`, and plans with bookings also under `rebook`. The agent asks the people in the plan, and once everyone agrees it moves the booking with the venue directly.
 
 ## Try it
 
@@ -69,6 +71,8 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 ## Roadmap
 
 - [ ] Reference MCP server for the booking protocol
+- [ ] Messages to the people in a plan: "running late" notices and new-time proposals they, or their agents, accept or decline (iCalendar scheduling, iTIP)
+- [ ] Prep briefs before each plan (who, what, notes, what to bring, documents), plus prep time for presentations, built on the person's own device and data
 - [ ] Self-hostable venue widget (availability + bookings from a simple sheet)
 - [ ] Valhalla adapter; walking, cycling and transit
 - [ ] Move plans earlier as well as later; multi-person days (find a time that works for everyone, including travel)
