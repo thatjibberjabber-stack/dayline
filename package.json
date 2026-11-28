@@ -2,7 +2,7 @@
   "name": "dayline",
   "version": "0.1.0",
   "private": true,
-  "description": "Your day, on a map: open tools for AI agents that prep you for each plan, plan around real places and travel times, keep the people you're meeting in the loop, and rebook small venues directly with no platform in the middle.",
+  "description": "Your day, on a map: an open map view, engine and MCP server that any calendar, to-do app or AI assistant can use to prep you for each plan, plan around real travel times, keep the people you meet in the loop, and rebook small venues directly.",
   "type": "module",
   "main": "src/index.js",
   "exports": "./src/index.js",

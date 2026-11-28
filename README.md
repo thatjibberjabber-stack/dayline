@@ -2,11 +2,13 @@
 
 **Your day, on a map.** Dayline shows your plans as places on a map, joined by the routes between them. Your agent gets you ready for each plan, tells you when to leave, spots the plans you can't reach in time, and fixes the day right there on the map. It keeps the people you're meeting in the loop and moves a café booking directly with the café, with no platform in the middle.
 
+Dayline isn't another app. It's an open building block: a map view and engine that any calendar or to-do app can build in, and an MCP server that any AI assistant can use.
+
 > **Status: early draft (0.1).** APIs and the protocol will change. Feedback and issues are welcome.
 
 ## The experience
 
-This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet and the booking server are on the [roadmap](#roadmap).
+This is where Dayline is heading. The engine behind steps 3–5 works today (see [Try it](#try-it)). The open map view, prep briefs, messages to the people you meet, the MCP server and the booking server are on the [roadmap](#roadmap).
 
 1. **Open the map and see your day.** Each plan is a pin, numbered in order, and a line follows the route from one to the next with real travel times.
 2. **Get ready for what's next.** Before each plan, your agent gives you a short brief: who you're meeting, what it's about, notes from last time, what to bring and where to park. For a presentation or an exam it can block prep time earlier in the day and bring up the slides or documents you need. Briefs are built from your own calendar, notes and files, on your side.
@@ -15,6 +17,14 @@ This is where Dayline is heading. The engine behind steps 3–5 works today (see
 5. **Fix it on the map.** Your agent proposes a fix, such as having coffee 40 minutes later, or doing the café before the gym because they're next door. You see the new route before you accept.
 6. **Keep the people you're meeting in the loop.** Your agent tells them, or their agents: "Running 15 min late", or "Can we make it 11:30?" with a time that works for everyone, travel included. A shared plan only moves when everyone agrees. It shares only what's needed, such as a new time, never your calendar, and sends nothing without your OK or rules you've set.
 7. **The booking moves with it.** Once everyone agrees, the agent moves your table with the café itself, under the café's own rules. No booking platform takes a cut or keeps your details.
+
+## Where it lives
+
+- **Inside the calendar and to-do apps of the future.** The map view and engine drop into any calendar or to-do app as a feature, a "your day on the map" view. To-dos that have a place, such as picking up a parcel or buying a gift, slot into gaps along your route ("it's on the way, 4 min from your 3pm").
+- **Inside any AI assistant, through MCP.** As an MCP server, Dayline gives any assistant that supports the Model Context Protocol the same powers: "Can I fit the gym in before my 6pm?", "When do I need to leave?", "Move my coffee with Sara to after the meeting." Answers come from real places and travel times, not guesses.
+- **For developers.** The engine is a small JavaScript library with no dependencies, and the protocol is plain HTTPS that any server can implement in any language.
+
+The app, the assistant and the venue can each come from a different maker and still work together. No one company has to own your day.
 
 ## Why
 
@@ -70,13 +80,14 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 
 ## Roadmap
 
-- [ ] Reference MCP server for the booking protocol
+- [ ] MCP server for the engine and the protocol, usable from any AI assistant that supports MCP
+- [ ] To-dos with a place fitted into gaps along the day's route
 - [ ] Messages to the people in a plan: "running late" notices and new-time proposals they, or their agents, accept or decline (iCalendar scheduling, iTIP)
 - [ ] Prep briefs before each plan (who, what, notes, what to bring, documents), plus prep time for presentations, built on the person's own device and data
 - [ ] Self-hostable venue widget (availability + bookings from a simple sheet)
 - [ ] Valhalla adapter; walking, cycling and transit
 - [ ] Move plans earlier as well as later; multi-person days (find a time that works for everyone, including travel)
-- [ ] **Open map view** (MapLibre + OpenStreetMap): your day as numbered pins joined by the route, clashes in red, fixes previewed on the map before you accept
+- [ ] **Open map view** as an embeddable UI component any calendar or to-do app can drop in (MapLibre + OpenStreetMap, web first): your day as numbered pins joined by the route, clashes in red, fixes previewed on the map before you accept
 
 ## Licence
 
