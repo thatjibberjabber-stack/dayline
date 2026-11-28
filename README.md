@@ -2,7 +2,9 @@
 
 **Your day, on a map.** Dayline shows your plans as places on a map, joined by the routes between them. Your agent gets you ready for each plan, tells you when to leave, spots the plans you can't reach in time, and fixes the day right there on the map. It keeps the people you're meeting in the loop and moves a café booking directly with the café, with no platform in the middle.
 
-Dayline isn't another app. It's an open building block: a map view and engine that any calendar or to-do app can build in, and an MCP server that any AI assistant can use.
+Maps apps know where you're going. Dayline also knows why, who's waiting for you, and what happens to the rest of your day if you're late.
+
+Dayline isn't another app. It's an open building block: a map view and engine that any calendar or to-do app can build in, and an MCP server that any AI assistant can use, all the way into the car.
 
 > **Status: early draft (0.1).** APIs and the protocol will change. Feedback and issues are welcome.
 
@@ -22,6 +24,7 @@ This is where Dayline is heading. The engine behind steps 3–5 works today (see
 
 - **Inside the calendar and to-do apps of the future.** The map view and engine drop into any calendar or to-do app as a feature, a "your day on the map" view. To-dos that have a place, such as picking up a parcel or buying a gift, slot into gaps along your route ("it's on the way, 4 min from your 3pm").
 - **Inside any AI assistant, through MCP.** As an MCP server, Dayline gives any assistant that supports the Model Context Protocol the same powers: "Can I fit the gym in before my 6pm?", "When do I need to leave?", "Move my coffee with Sara to after the meeting." Answers come from real places and travel times, not guesses.
+- **In the car (CarPlay, Android Auto).** The car is where a map that knows your plans matters most. Dayline shows your next stop and when to leave, warns you on the way if you'll be late for the plan after this one, and lets you tell the people waiting with one tap or by voice, so you don't have to touch your phone. Designed to be glanced at and used hands-free.
 - **For developers.** The engine is a small JavaScript library with no dependencies, and the protocol is plain HTTPS that any server can implement in any language.
 
 The app, the assistant and the venue can each come from a different maker and still work together. No one company has to own your day.
@@ -82,6 +85,7 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 
 - [ ] MCP server for the engine and the protocol, usable from any AI assistant that supports MCP
 - [ ] To-dos with a place fitted into gaps along the day's route
+- [ ] In-car reference screens (CarPlay, Android Auto): next stop, leave-by, "you'll be late for your 3pm" and one-tap running-late messages
 - [ ] Messages to the people in a plan: "running late" notices and new-time proposals they, or their agents, accept or decline (iCalendar scheduling, iTIP)
 - [ ] Prep briefs before each plan (who, what, notes, what to bring, documents), plus prep time for presentations, built on the person's own device and data
 - [ ] Self-hostable venue widget (availability + bookings from a simple sheet)
