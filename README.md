@@ -4,7 +4,7 @@
 
 Maps apps know where you're going. Dayline also knows why, who's waiting for you, and what happens to the rest of your day if you're late.
 
-Dayline isn't another app. It's an open building block: a map view and engine that any calendar or to-do app can build in, and an MCP server that any AI assistant can use, all the way into the car.
+Dayline isn't another app. It's an open building block: a map view and engine that any calendar or to-do app can build in, an MCP server that any AI assistant can use, and screens for the car.
 
 > **Status: early draft (0.1).** APIs and the protocol will change. Feedback and issues are welcome.
 
