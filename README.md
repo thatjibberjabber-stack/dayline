@@ -115,6 +115,6 @@ A **travel-time provider** is any `async (from, to, departAt) => ({ minutes, km 
 
 ## Licence
 
-Code: [Apache License 2.0](LICENSE). Protocol text (`spec/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Copyright 2026 Jibber Jabber FZCO. Code: [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE)). Protocol text (`spec/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Started by the team behind [Jibber Jabber](https://jibberjabber.live).
